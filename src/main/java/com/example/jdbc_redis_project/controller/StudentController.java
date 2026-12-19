@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.jdbc_redis_project.model.Student;
+import com.example.jdbc_redis_project.dto.StudentRequest;
+import com.example.jdbc_redis_project.dto.StudentResponse;
 import com.example.jdbc_redis_project.service.StudentService;
 
 @RestController
@@ -31,40 +32,30 @@ public class StudentController {
     // CREATE STUDENT
     @PostMapping
     public ResponseEntity<String> createStudent(
-            @RequestBody Student student) {
+            @RequestBody StudentRequest student) {
 
-        studentService.createStudent(student);
+        studentService.save(student);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body("Student created successfully");
     }
 
-    @PostMapping("/bulk")
-    public ResponseEntity<String> createStudents(
-            @RequestBody List<Student> students) {
-
-        int[] result = studentService.createStudents(students);
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body("Students inserted successfully: " + result.length);
-    }
-
     // GET STUDENT BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(
+    public ResponseEntity<StudentResponse> getStudentById(
             @PathVariable Long id) {
 
-        Student student = studentService.getStudentById(id);
+        StudentResponse student = studentService.findById(id);
 
-        return ResponseEntity.ok(student);
+        return new ResponseEntity<>(student, HttpStatus.OK);
     }
 
     // GET ALL STUDENTS
     @GetMapping
-    public ResponseEntity<List<Student>> getAllStudents() {
+    public ResponseEntity<List<StudentResponse>> getAllStudents() {
 
-        List<Student> students = studentService.getAllStudents();
+        List<StudentResponse> students = studentService.findAll();
 
         return ResponseEntity.ok(students);
     }
@@ -73,17 +64,8 @@ public class StudentController {
     @PutMapping("/{id}")
     public ResponseEntity<String> updateStudent(
             @PathVariable Long id,
-            @RequestBody Student student) {
-
-        // Ensure the URL ID is used for updating
-        Student updatedStudent = new Student(
-                id,
-                student.getName(),
-                student.getEmail(),
-                student.getAge()
-        );
-
-        studentService.updateStudent(updatedStudent);
+            @RequestBody StudentRequest student) {
+        studentService.update(id, student);
 
         return ResponseEntity.ok("Student updated successfully");
     }
@@ -93,7 +75,7 @@ public class StudentController {
     public ResponseEntity<String> deleteStudent(
             @PathVariable Long id) {
 
-        studentService.deleteStudent(id);
+        studentService.deleteById(id);
 
         return ResponseEntity.ok("Student deleted successfully");
     }
